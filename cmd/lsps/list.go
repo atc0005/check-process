@@ -37,25 +37,22 @@ func listProcesses(w io.Writer, processes process.Processes) {
 
 }
 
-// listOtherProcesses generates a summary of the given Process values from the
-// complete collection that are not present in the specified evaluated set.
-// The summary is written to the specified io.Writer.
+// listOtherProcesses summarizes the processes not already reported and
+// writes the total for the full collection, including evaluated processes.
 func listOtherProcesses(w io.Writer, evaluated process.Processes, all process.Processes, includeDetails bool) {
 
 	remaining := all.Exclude(evaluated...)
 
-	if len(remaining) == 0 {
-		return
+	if len(remaining) > 0 {
+		_, _ = fmt.Fprintf(w, "\nSUMMARY:\n\n")
+		for _, item := range remaining.SummaryList() {
+			_, _ = fmt.Fprintf(w, "  - %s\n", item)
+		}
 	}
+	_, _ = fmt.Fprintf(w, "\nAll processes: %d\n", all.Count())
 
-	_, _ = fmt.Fprintf(w, "\nSUMMARY:\n\n")
-	for _, item := range remaining.SummaryList() {
-		_, _ = fmt.Fprintf(w, "  - %s\n", item)
-	}
-	_, _ = fmt.Fprintln(w)
-
-	if includeDetails {
-		fmt.Printf("\n%s\n\n", strings.Repeat("-", 50))
+	if includeDetails && len(remaining) > 0 {
+		_, _ = fmt.Fprintf(w, "\n%s\n\n", strings.Repeat("-", 50))
 
 		_, _ = fmt.Fprintf(w, "\nDETAILS:\n")
 
